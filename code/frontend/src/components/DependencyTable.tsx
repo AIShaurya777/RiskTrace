@@ -92,11 +92,16 @@ export function DependencyTable({ dependencies, vulnerabilities }: DependencyTab
                       <span className={`pr-4 ${dep.vulnerabilityCount > 0 ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
                         {dep.vulnerabilityCount}
                       </span>
-                      <span>
+                      <span className="flex items-center gap-1.5">
                         {dep.highestSeverity ? (
                           <SeverityBadge severity={dep.highestSeverity} />
                         ) : (
                           <span className="text-gray-400">-</span>
+                        )}
+                        {vulnerabilities.some((v) => v.package === dep.name && v.isKev) && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white uppercase tracking-wider">
+                            KEV
+                          </span>
                         )}
                       </span>
                     </div>

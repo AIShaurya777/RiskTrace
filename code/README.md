@@ -1,24 +1,23 @@
-# RiskTrace - Repository Risk Analyzer (POC)
+# RiskTrace - Repository Risk Analyzer & ML Vulnerability Prioritizer
 
-A proof-of-concept platform for analyzing dependencies and vulnerabilities in public GitHub repositories. Enter a GitHub repository URL, and the system detects dependency manifests, extracts dependencies, queries OSV.dev for known vulnerabilities, and computes a rule-based risk score.
-
-> **Note**: This is an initial POC. The rule-based risk scorer is a temporary heuristic that will be replaced by an ML-based scorer in a future iteration.
+A software supply chain security platform for analyzing dependencies and vulnerabilities in public GitHub repositories. Enter a GitHub repository URL, and the system detects dependency manifests, extracts direct and transitive dependencies, queries OSV.dev for known vulnerabilities, and prioritizes risks using a trained **XGBoost CISA KEV (Known Exploited Vulnerabilities) classifier**.
 
 ## Architecture
 
 ```mermaid
 graph TD
-    A["React Dashboard"] -->|HTTP| B["Fastify REST API"]
+    A["React Dashboard (Port 5173)"] -->|HTTP| B["Fastify REST API (Port 3001)"]
     B --> C["ScanService"]
     C --> D["RepositoryCollector"]
     D --> E["RepositoryExplorer"]
     E --> F["ManifestDetector"]
     F --> G["DependencyExtractor"]
     G --> H["VulnerabilityMatcher"]
-    H --> I["RuleBasedRiskScorer"]
-    I --> J[("PostgreSQL")]
-    B --> J
     H -->|HTTP| K["OSV.dev API"]
+    H --> I["MLRiskScorer"]
+    I -->|HTTP| M["ML Service (FastAPI / XGBoost - Port 8000)"]
+    I --> J[("PostgreSQL 16")]
+    B --> J
     D -->|HTTP / Git| L["GitHub API"]
 ```
 
@@ -29,7 +28,21 @@ graph TD
 3. **ManifestDetector** -- Uses a parser registry (strategy pattern) to identify supported manifest files.
 4. **DependencyExtractor** -- Reads manifest files and delegates to ecosystem-specific parsers to extract normalized dependencies.
 5. **VulnerabilityMatcher** -- Queries the OSV.dev API for each dependency to find known vulnerabilities.
-6. **RuleBasedRiskScorer** -- Computes a risk score by summing severity weights across all vulnerabilities.
+6. **MLRiskScorer** -- Communicates with the `ml-service` (or executes offline calibrated fallback) to evaluate vulnerabilities against the trained **XGBoost KEV Membership Model**, flags active exploitation patterns (`predicted_kev_membership == 1`), and assigns priority tiers (`P1_CRITICAL` through `P4_LOW`).
+
+## Machine Learning Model Specifications
+
+| Metric / Parameter | Value | Description |
+|--------------------|-------|-------------|
+| **Model** | XGBoost Classifier (`hist`, `n_estimators=400`, `max_depth=5`) | Gradient boosted decision trees |
+| **Imbalance Handling** | `scale_pos_weight=160.02` | Accounts for 0.655% KEV positive class prevalence |
+| **Optimal Threshold** | `0.6086586` | Selected for optimal balance on validation data |
+| **Test ROC-AUC** | **95.24%** | Discriminative ranking capability |
+| **Test PR-AUC** | **31.54%** | Precision-recall tradeoff on imbalanced data |
+| **Test Accuracy** | **99.24%** | Correct overall classification |
+| **Test Precision** | **30.88%** | Precision for positive KEV prediction |
+| **Test Recall** | **42.28%** | Recall for actual known exploited records |
+| **Target Variable** | `in_kev` | Membership in CISA Known Exploited Vulnerabilities snapshot |
 
 ## Tech Stack
 
@@ -37,6 +50,7 @@ graph TD
 |---------------|-----------------------------------|
 | Frontend      | React, TypeScript, Vite, Tailwind CSS |
 | Backend       | Node.js, TypeScript, Fastify      |
+| ML Service    | Python 3.11, FastAPI, XGBoost, Scikit-learn, Pandas, Joblib |
 | Database      | PostgreSQL 16                     |
 | ORM           | Prisma                            |
 | Infrastructure| Docker, Docker Compose            |
@@ -92,6 +106,7 @@ npm run dev
 | `DATABASE_URL` | Yes      | `postgresql://risktrace:risktrace@localhost:5432/risktrace` | PostgreSQL connection string         |
 | `PORT`         | No       | `3001`                                           | Backend server port                  |
 | `GITHUB_TOKEN` | No       | (empty)                                          | GitHub PAT for higher rate limits    |
+| `ML_SERVICE_URL`| No      | `http://localhost:8000`                          | ML XGBoost service URL               |
 | `VITE_API_URL` | No       | (empty)                                          | Backend URL for frontend dev proxy   |
 
 ## API Endpoints

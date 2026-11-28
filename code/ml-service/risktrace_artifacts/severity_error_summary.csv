@@ -1,0 +1,6 @@
+cvss_severity,Correct,False Negative,False Positive
+CRITICAL,5056,14,68
+HIGH,11818,56,62
+LOW,557,0,0
+MEDIUM,12138,16,11
+UNKNOWN,76,0,0

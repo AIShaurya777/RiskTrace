@@ -27,6 +27,7 @@ export interface DependencyResponse {
   version: string;
   ecosystem: string;
   direct: boolean;
+  priorityTier?: string;
   vulnerabilityCount: number;
   highestSeverity: string | null;
 }
@@ -41,6 +42,9 @@ export interface VulnerabilityResponse {
   packageVersion: string;
   ecosystem: string;
   fixedVersions: string[];
+  kevScore?: number | null;
+  isKev?: boolean | null;
+  modelPrediction?: string | null;
 }
 
 export interface ApiError {

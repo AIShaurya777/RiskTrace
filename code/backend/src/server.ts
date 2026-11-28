@@ -9,7 +9,7 @@ import { RepositoryCollector } from './services/repository/repository-collector.
 import { RepositoryExplorer } from './services/repository/repository-explorer.js';
 import { DependencyExtractor } from './services/dependencies/dependency-extractor.js';
 import { VulnerabilityMatcher } from './services/vulnerabilities/vulnerability-matcher.js';
-import { RuleBasedRiskScorer } from './services/risk/rule-based-scorer.js';
+import { MLRiskScorer } from './services/risk/ml-risk-scorer.js';
 import { ManifestParserRegistry } from './services/manifests/manifest-parser.js';
 import { NodeManifestParser } from './services/manifests/node-parser.js';
 import { PythonManifestParser } from './services/manifests/python-parser.js';
@@ -39,7 +39,7 @@ async function main() {
   const repositoryExplorer = new RepositoryExplorer();
   const dependencyExtractor = new DependencyExtractor(parserRegistry);
   const vulnerabilityMatcher = new VulnerabilityMatcher();
-  const riskScorer = new RuleBasedRiskScorer();
+  const riskScorer = new MLRiskScorer(process.env.ML_SERVICE_URL);
 
   const scanService = new ScanService(
     prisma,

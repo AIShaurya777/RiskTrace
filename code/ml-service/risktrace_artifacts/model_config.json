@@ -1,0 +1,30 @@
+{
+    "model_name": "RiskTrace XGBoost KEV Membership Classifier",
+    "target": "in_kev",
+    "selected_threshold": 0.6086586117744446,
+    "input_features": [
+        "cvss_score",
+        "epss",
+        "percentile",
+        "created_year",
+        "description_length",
+        "cvss_version",
+        "cvss_severity",
+        "cwe_category",
+        "cpe_part",
+        "vendor",
+        "product",
+        "status"
+    ],
+    "training_years": "2010-2020",
+    "validation_year": 2021,
+    "test_years": "2022-2023",
+    "test_pr_auc": 0.3153574860867262,
+    "test_roc_auc": 0.9524282034092415,
+    "test_precision": 0.3088235294117647,
+    "test_recall": 0.4228187919463087,
+    "test_f1": 0.35694050991501414,
+    "test_f2": 0.39375,
+    "prediction_interpretation": "Current CISA KEV catalogue membership estimate; not future exploitation probability.",
+    "saved_at_utc": "2026-11-28T11:20:30.489019+00:00"
+}

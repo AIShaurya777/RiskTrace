@@ -30,6 +30,9 @@ export interface NormalizedVulnerability {
   cvss: number | null;
   summary: string;
   fixedVersions: string[];
+  kevScore?: number | null;
+  isKev?: boolean | null;
+  modelPrediction?: string | null;
 }
 
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -37,6 +40,8 @@ export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export interface RiskResult {
   score: number;
   level: RiskLevel;
+  kevCount?: number;
+  modelName?: string;
 }
 
 export interface ScanPipelineResult {
