@@ -64,11 +64,27 @@ export class ScanService {
       const allVulnerabilities: NormalizedVulnerability[] = [];
       vulnerabilityMap.forEach((vulns) => allVulnerabilities.push(...vulns));
 
-      const risk = this.riskScorer.calculateScore(allVulnerabilities);
+      const risk = await this.riskScorer.calculateScore(allVulnerabilities);
 
       let vulnerableDependencyCount = 0;
 
       for (const dep of dependencies) {
+        const key = `${dep.ecosystem}:${dep.name}`;
+        const vulns = vulnerabilityMap.get(key) || [];
+
+        const hasKev = vulns.some((v) => v.isKev);
+        const hasCritical = vulns.some((v) => v.severity === 'CRITICAL');
+        const hasHigh = vulns.some((v) => v.severity === 'HIGH');
+        const priorityTier = hasKev
+          ? 'P1_CRITICAL'
+          : hasCritical
+          ? 'P1_CRITICAL'
+          : hasHigh
+          ? 'P2_HIGH'
+          : vulns.length > 0
+          ? 'P3_MEDIUM'
+          : 'P4_LOW';
+
         const depRecord = await this.prisma.dependency.create({
           data: {
             scanId: scan.id,
@@ -76,11 +92,9 @@ export class ScanService {
             version: dep.version,
             ecosystem: dep.ecosystem,
             direct: dep.direct,
+            priorityTier,
           },
         });
-
-        const key = `${dep.ecosystem}:${dep.name}`;
-        const vulns = vulnerabilityMap.get(key) || [];
 
         if (vulns.length > 0) {
           vulnerableDependencyCount++;
@@ -94,6 +108,9 @@ export class ScanService {
                 cvss: vuln.cvss,
                 summary: vuln.summary,
                 fixedVersions: vuln.fixedVersions,
+                kevScore: vuln.kevScore ?? null,
+                isKev: vuln.isKev ?? null,
+                modelPrediction: vuln.modelPrediction ?? null,
               },
             });
           }
@@ -192,6 +209,7 @@ export class ScanService {
       version: dep.version,
       ecosystem: dep.ecosystem,
       direct: dep.direct,
+      priorityTier: dep.priorityTier || 'P4_LOW',
       vulnerabilityCount: dep.vulnerabilities.length,
       highestSeverity: this.getHighestSeverity(dep.vulnerabilities),
     }));
@@ -216,6 +234,9 @@ export class ScanService {
           packageVersion: dep.version,
           ecosystem: dep.ecosystem,
           fixedVersions: vuln.fixedVersions,
+          kevScore: vuln.kevScore,
+          isKev: vuln.isKev,
+          modelPrediction: vuln.modelPrediction,
         });
       }
     }

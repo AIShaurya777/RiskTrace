@@ -64,6 +64,7 @@ model Dependency {
   version         String
   ecosystem       String
   direct          Boolean         @default(true)
+  priorityTier    String?
   vulnerabilities Vulnerability[]
 
   @@index([scanId])
@@ -79,6 +80,9 @@ model Vulnerability {
   cvss            Float?
   summary         String
   fixedVersions   String[]
+  kevScore        Float?
+  isKev           Boolean?
+  modelPrediction String?
 
   @@index([dependencyId])
   @@index([vulnerabilityId])
