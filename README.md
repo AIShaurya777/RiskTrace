@@ -31,12 +31,15 @@ RiskTrace/
 │   └── README.md                   # Code-specific setup instructions
 ├── docs/
 │   ├── diagrams/                   # UML & architecture diagrams (activity, architecture, data-flow, ER, use-case)
-│   ├── gantt-chart-risktrace.xlsx  # Project Gantt chart
-│   └── idea-pitch-ppt.pdf          # Project pitch presentation
+│   └── gantt-chart-risktrace.xlsx  # Project Gantt chart
+├── deliverables/                  # Final report and presentation
+│   ├── final-report.pdf
+│   ├── project-presentation.pdf
+│   └── final-report-source/       # Editable LaTeX source and artwork
 ├── github-pages/                   # GitHub Pages project website (HTML/CSS/JS)
 ├── journals/                       # Individual contribution logs per team member
 ├── proposal/                       # Project proposal (LaTeX + PDF)
-├── prototype/                      # Prototype report
+├── prototype/                      # Prototype report and LaTeX source
 └── README.md
 ```
 

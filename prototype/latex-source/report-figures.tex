@@ -1,0 +1,172 @@
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\tikzset{
+  reportnode/.style={draw=reportaccent,line width=0.9pt,rounded corners=4pt,fill=reportlight,align=center,font=\fontsize{12}{14}\selectfont,inner sep=8pt},
+  component/.style={reportnode,text width=3.8cm,minimum height=1.55cm},
+  current/.style={draw=reportteal,fill=reportteal!8},
+  planned/.style={draw=reportamber,fill=reportamber!9,dashed,line width=1.1pt},
+  flow/.style={-{Stealth[length=3mm]},draw=reportaccent,line width=1.1pt},
+  optionalflow/.style={flow,dashed,draw=reportamber},
+  flowlabel/.style={font=\fontsize{11}{13}\selectfont,fill=white,inner sep=3pt,align=center},
+  entity/.style={reportnode,align=left,text width=6.0cm,minimum height=5.2cm,font=\fontsize{12}{15}\selectfont},
+  usecase/.style={reportnode,ellipse,text width=3.3cm,inner xsep=0pt,inner ysep=4pt,minimum height=1.45cm},
+  graphnode/.style={reportnode,text width=3.35cm,minimum height=1.2cm}
+}
+
+\newcommand{\ArchitectureDiagram}{%
+\begin{tikzpicture}
+  \node[component] (github) at (-5.1,0) {\textbf{GitHub REST API}\\Repository metadata\\and manifest files};
+  \node[component,current] (frontend) at (0,0) {\textbf{React frontend}\\Repository submission\\and report review};
+  \node[component] (osv) at (5.1,0) {\textbf{OSV.dev API}\\Known advisories\\and available fixes};
+  \node[component,current] (collector) at (-5.1,-3.1) {\textbf{Repository analysis}\\Discover manifests\\Extract packages};
+  \node[component,current] (backend) at (0,-3.1) {\textbf{Node.js backend}\\Coordinate scans\\and application data};
+  \node[component,current] (matcher) at (5.1,-3.1) {\textbf{Vulnerability matcher}\\Match versions\\to advisory records};
+  \node[component,current] (database) at (-5.1,-6.2) {\textbf{PostgreSQL + Prisma}\\Repositories, scans,\\packages, findings};
+  \node[component,current] (scoring) at (0,-6.2) {\textbf{Rule-based scoring}\\Aggregate findings\\Assign risk category};
+  \node[component,planned] (prediction) at (5.1,-6.2) {\textbf{Future ML module}\\Predicted risk\\and explanations};
+  \node[component,current] (report) at (0,-9.3) {\textbf{Risk report}\\Prioritized findings\\Suggested fixes};
+  \draw[flow] (github) -- (collector);
+  \draw[flow] (frontend) -- node[flowlabel,right]{Scan request} (backend);
+  \draw[flow] (osv) -- (matcher);
+  \draw[flow] (collector) -- (backend);
+  \draw[flow] (matcher) -- (backend);
+  \draw[flow] (backend) -- (scoring);
+  \draw[flow] (collector) -- (database);
+  \draw[flow] (database) -- (scoring);
+  \draw[optionalflow] (prediction) -- (scoring);
+  \draw[flow] (scoring) -- (report);
+  \node[flowlabel,text width=14.5cm] at (0,-11.9) {\textcolor{reportteal}{\textbf{Solid teal: current application}}\qquad
+  \textcolor{reportamber}{\textbf{Dashed amber: planned extension}}\\Arrows summarize information flow, not individual API calls.};
+\end{tikzpicture}%
+}
+
+\newcommand{\ActivityDiagram}{%
+\begin{tikzpicture}
+  \node[reportnode,current,text width=5cm] (input) at (-3,0) {\textbf{Submit repository URL}};
+  \node[reportnode,current,text width=5cm] (initialize) at (-3,-1.7) {\textbf{Register repository}\\Create scan: PENDING};
+  \node[reportnode,current,text width=5cm] (fetch) at (-3,-3.6) {\textbf{Fetch repository}\\Status: SCANNING};
+  \node[reportnode,current,text width=5cm] (extract) at (-3,-5.5) {\textbf{Extract dependencies}\\Read manifests};
+  \node[reportnode,current,text width=5cm] (match) at (-3,-7.4) {\textbf{Match vulnerabilities}\\Query OSV.dev};
+  \node[reportnode,current,text width=5cm] (score) at (-3,-9.3) {\textbf{Calculate risk}\\Score and category};
+  \node[reportnode,current,text width=5cm] (complete) at (-3,-11.2) {\textbf{Save successful scan}\\Status: COMPLETED};
+  \node[reportnode,draw=reportred,fill=reportred!7,text width=4.1cm] (failed) at (4,-11.2) {\textbf{Save failed scan}\\Status: FAILED\\Retain error message};
+  \node[reportnode,text width=6.8cm] (display) at (0,-13.4) {\textbf{Display scan outcome}\\Risk report or failure message};
+  \draw[flow] (input) -- (initialize);
+  \draw[flow] (initialize) -- (fetch);
+  \draw[flow] (fetch) -- (extract);
+  \draw[flow] (extract) -- (match);
+  \draw[flow] (match) -- (score);
+  \draw[flow] (score) -- (complete);
+  \draw[flow] (complete.south) -- ++(0,-0.45) -| ([xshift=-2cm]display.north);
+  \draw[flow,draw=reportred] (failed.south) -- ++(0,-0.45) -| ([xshift=2cm]display.north);
+  \draw[draw=reportred,line width=1.1pt] (fetch.east) -- (1,-3.6) -- (1,-9.3);
+  \draw[draw=reportred,line width=1.1pt] (extract.east) -- (1,-5.5);
+  \draw[draw=reportred,line width=1.1pt] (match.east) -- (1,-7.4);
+  \draw[draw=reportred,line width=1.1pt] (score.east) -- (1,-9.3);
+  \draw[flow,draw=reportred] (1,-7.4) -- (4,-7.4) -- (failed.north);
+  \node[flowlabel,text=reportred,text width=3.4cm] at (4,-5.2) {\textbf{On analysis error}\\Stop the run; do not report a clean result.};
+  \node[flowlabel,text width=14cm] at (0,-15.2) {The red branch merges alternative failure paths; it is not parallel execution.};
+\end{tikzpicture}%
+}
+
+\newcommand{\DatabaseDiagram}{%
+\begin{tikzpicture}
+  \node[entity,current] (repository) at (-4,0) {\textbf{\large Repository}\\[5pt]
+    \texttt{id} (primary key)\\
+    \texttt{owner}, \texttt{name}\\
+    \texttt{url} (unique)\\
+    \texttt{defaultBranch}\\
+    \texttt{latestCommitSha} (optional)\\
+    Creation / update timestamps};
+  \node[entity,current] (scan) at (4,0) {\textbf{\large Scan}\\[5pt]
+    \texttt{id} (primary key)\\
+    \texttt{repositoryId} (foreign key)\\
+    \texttt{status}, scan timestamps\\
+    \texttt{riskScore}, \texttt{riskLevel}\\
+    \texttt{errorMessage} (optional)\\
+    Ecosystems / manifests / count};
+  \node[entity,current] (dependency) at (4,-8) {\textbf{\large Dependency}\\[5pt]
+    \texttt{id} (primary key)\\
+    \texttt{scanId} (foreign key)\\
+    \texttt{name}\\
+    \texttt{version}\\
+    \texttt{ecosystem}\\
+    \texttt{direct} (Boolean)};
+  \node[entity,current] (vulnerability) at (-4,-8) {\textbf{\large Vulnerability}\\[5pt]
+    \texttt{id} (primary key)\\
+    \texttt{dependencyId} (foreign key)\\
+    \texttt{vulnerabilityId}\\
+    \texttt{severity}, optional \texttt{cvss}\\
+    \texttt{summary}\\
+    \texttt{fixedVersions}};
+  \draw[flow] (repository.east) -- node[flowlabel,above,text width=1.3cm]{1 to\\0..*} (scan.west);
+  \draw[flow] (scan.south) -- node[flowlabel,right]{1 to 0..*\\Cascade delete} (dependency.north);
+  \draw[flow] (dependency.west) -- node[flowlabel,above,text width=1.3cm]{1 to\\0..*} (vulnerability.east);
+  \node[flowlabel,text width=6cm] at (-4,-11.5) {Dependency-to-vulnerability deletion also cascades.};
+  \node[reportnode,text width=13.8cm] at (0,-13.3) {\textbf{Lifecycle:} PENDING / SCANNING / COMPLETED / FAILED\\[3pt]
+  \textbf{Risk categories:} LOW / MEDIUM / HIGH / CRITICAL};
+\end{tikzpicture}%
+}
+
+\newcommand{\UseCaseDiagram}{%
+\begin{tikzpicture}
+  \node[usecase,current] (submit) at (0,0) {Submit repository};
+  \node[usecase,current] (dashboard) at (0,-2.4) {Review risk dashboard};
+  \node[usecase,current] (details) at (0,-4.8) {Inspect advisories and fixes};
+  \node[usecase,current] (rerun) at (0,-7.2) {Re-run scan};
+  \node[usecase,planned] (predict) at (5.5,-2.4) {View predicted package risk};
+  \node[usecase,planned] (explain) at (5.5,-5.5) {View model explanations};
+  \draw[reportaccent,line width=1.2pt] (-5.3,-2.2) circle (0.25);
+  \draw[reportaccent,line width=1.2pt] (-5.3,-2.45) -- (-5.3,-3.45);
+  \draw[reportaccent,line width=1.2pt] (-5.9,-2.85) -- (-4.7,-2.85);
+  \draw[reportaccent,line width=1.2pt] (-5.3,-3.45) -- (-5.85,-4.1);
+  \draw[reportaccent,line width=1.2pt] (-5.3,-3.45) -- (-4.75,-4.1);
+  \node[flowlabel] at (-5.3,-4.55) {Developer};
+  \draw[reportaccent] (-4.6,-3.0) -- (submit.west);
+  \draw[reportaccent] (-4.6,-3.0) -- (dashboard.west);
+  \draw[reportaccent] (-4.6,-3.0) -- (details.west);
+  \draw[reportaccent] (-4.6,-3.0) -- (rerun.west);
+  \draw[optionalflow] (dashboard) -- (predict);
+  \draw[optionalflow] (predict) -- (explain);
+  \begin{scope}[on background layer]
+    \node[draw=reportaccent!50,rounded corners=7pt,fill=reportlight!45,fit=(submit)(rerun)(predict)(explain),inner xsep=10pt,inner ysep=23pt] (system) {};
+  \end{scope}
+  \node[flowlabel,text=reportaccent,font=\bfseries\fontsize{13}{15}\selectfont] at (2.6,1.25) {RiskTrace user-facing capabilities};
+  \node[flowlabel,text width=13cm] at (1,-9.1) {\textcolor{reportteal}{\textbf{Solid: available workflow}}\qquad
+  \textcolor{reportamber}{\textbf{Dashed: future ML features}}};
+\end{tikzpicture}%
+}
+
+\newcommand{\DependencyGraph}{%
+\begin{tikzpicture}
+  \node[graphnode] (repo) at (0,0) {\textbf{Example repository}};
+  \node[graphnode,current] (directa) at (-4,-2.5) {\textbf{Package A}\\Direct dependency};
+  \node[graphnode,current] (directb) at (4,-2.5) {\textbf{Package B}\\Direct dependency};
+  \node[graphnode] (transitivec) at (-5,-5.2) {\textbf{Package C}\\Transitive};
+  \node[graphnode,draw=reportamber,fill=reportamber!10] (transitived) at (0,-5.2) {\textbf{Package D}\\Shared transitive};
+  \node[graphnode] (transitivee) at (5,-5.2) {\textbf{Package E}\\Transitive};
+  \draw[flow] (repo) -- (directa);
+  \draw[flow] (repo) -- (directb);
+  \draw[flow] (directa) -- (transitivec);
+  \draw[flow] (directa) -- (transitived);
+  \draw[flow] (directb) -- (transitived);
+  \draw[flow] (directb) -- (transitivee);
+  \node[flowlabel,text width=13.8cm] at (0,-7.2) {Two dependency paths reach Package D. A package-level inventory should distinguish dependency paths from unique package/version identities.};
+\end{tikzpicture}%
+}
+
+\newcommand{\ProgressGraph}{%
+\begin{tikzpicture}[x=1.6cm,y=1cm]
+  \foreach \tick in {0,1,2,3,4,5} {
+    \draw[reportaccent!12] (\tick,0.45) -- (\tick,3.45);
+    \node[font=\fontsize{12}{14}\selectfont,below] at (\tick,0.4) {\tick};
+  }
+  \fill[reportteal] (0,2.4) rectangle (5,3.15);
+  \fill[reportamber] (0,0.95) rectangle (2,1.7);
+  \node[font=\fontsize{12}{14}\selectfont,align=right,anchor=east,text width=3.6cm] at (-0.18,2.775) {Implemented\\pipeline stages};
+  \node[font=\fontsize{12}{14}\selectfont,align=right,anchor=east,text width=3.6cm] at (-0.18,1.325) {Planned ML\\capabilities};
+  \node[font=\bfseries\fontsize{14}{16}\selectfont,anchor=west,text=reportteal] at (5.1,2.775) {5};
+  \node[font=\bfseries\fontsize{14}{16}\selectfont,anchor=west,text=reportamber] at (2.1,1.325) {2};
+  \draw[reportaccent,line width=0.8pt] (0,0.45) -- (5.4,0.45);
+  \node[font=\fontsize{12}{14}\selectfont] at (2.6,-0.6) {Count of explicitly listed stages / capabilities};
+\end{tikzpicture}%
+}
