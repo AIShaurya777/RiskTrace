@@ -2,6 +2,10 @@
 
 RiskTrace is a supply chain risk analysis tool for open-source software dependencies. It scans a GitHub repository, extracts direct and transitive dependencies, matches them against known vulnerability databases, and produces a risk score with actionable recommendations.
 
+## Links
+- live-site: https://risk-trace.vercel.app
+- github-pages: https://aishaurya777.github.io/RiskTrace/
+
 ## Team
 
 | Name | Roll Number |
