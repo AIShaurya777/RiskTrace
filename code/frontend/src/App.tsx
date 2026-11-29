@@ -53,7 +53,7 @@ function App() {
     <div className="min-h-screen bg-white">
       {}
       <header className="border-b border-gray-200">
-        <div className="max-w-5xl mx-auto px-6 py-4">
+        <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-4">
           <h1 className="text-lg font-semibold text-gray-900">Repository Risk Analyzer</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             Analyze dependencies and vulnerabilities in public GitHub repositories
@@ -62,21 +62,21 @@ function App() {
       </header>
 
       {}
-      <main className="max-w-5xl mx-auto px-6 py-8">
-        <div className="flex flex-col items-center space-y-8">
+      <main className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+        <div className="flex flex-col items-stretch space-y-8">
           {}
           <ScanForm onSubmit={handleSubmit} loading={loading} />
 
           {}
           {error && !displayScan && (
-            <div className="w-full max-w-4xl border border-red-200 rounded-lg p-4 bg-red-50">
+            <div className="w-full border border-red-200 rounded-lg p-4 bg-red-50">
               <p className="text-sm text-red-700">{error}</p>
             </div>
           )}
 
           {}
           {isLoading && (
-            <div className="w-full max-w-4xl flex items-center justify-center py-12">
+            <div className="w-full flex items-center justify-center py-12">
               <div className="text-center">
                 <div className="inline-block w-6 h-6 border-2 border-gray-300 border-t-gray-900 rounded-full animate-spin mb-3" />
                 <p className="text-sm text-gray-500">
@@ -92,7 +92,7 @@ function App() {
           {!isLoading && displayScan && (
             <>
               {scan && (
-                <div className="w-full max-w-4xl flex justify-end">
+                <div className="w-full flex justify-end">
                   <button
                     onClick={reset}
                     className="text-sm text-gray-500 hover:text-gray-700 transition-colors"
@@ -116,7 +116,7 @@ function App() {
 
       {}
       <footer className="border-t border-gray-200 mt-12">
-        <div className="max-w-5xl mx-auto px-6 py-4">
+        <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-4">
           <p className="text-xs text-gray-400">
             RiskTrace POC -- Rule-based risk scoring. Vulnerability data from OSV.dev.
           </p>

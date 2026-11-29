@@ -1,0 +1,88 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesClass{tietreport}[2026/09/13 RiskTrace project report template]
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{extreport}}
+\ProcessOptions\relax
+\LoadClass[14pt,a4paper,oneside]{extreport}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage[margin=0.85in]{geometry}
+\RequirePackage{microtype}
+\RequirePackage[table]{xcolor}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{caption}
+\RequirePackage{setspace}
+\definecolor{reportaccent}{HTML}{183D57}
+\definecolor{reportteal}{HTML}{087E83}
+\definecolor{reportamber}{HTML}{AD6211}
+\definecolor{reportred}{HTML}{B84246}
+\definecolor{reportlight}{HTML}{EDF3F8}
+\setstretch{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt plus 1pt}
+\setlength{\headheight}{17pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.20}
+\newcommand{\tabletext}{\fontsize{12}{14.5}\selectfont}
+\captionsetup{font=small,labelfont={bf,color=reportteal},skip=10pt,justification=raggedright,singlelinecheck=false}
+\titleformat{\chapter}[display]{\bfseries\color{reportaccent}}{\large\MakeUppercase{\chaptertitlename}\ \thechapter}{8pt}{\Huge}[\vspace{7pt}{\color{reportteal}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{8pt}{22pt}
+\titleformat{\section}{\Large\bfseries\color{reportaccent}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{reportteal}}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{19pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt}{6pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{11}{13}\selectfont\color{reportteal}\bfseries RiskTrace}
+\fancyhead[R]{\fontsize{11}{13}\selectfont\color{reportaccent}Mid-Semester Project Report}
+\fancyfoot[C]{\color{reportaccent}\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\color{reportaccent}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\TitlePageHeader}[1]{\gdef\@titlepageheader{#1}}
+\newcommand{\ProjectTitle}[1]{\gdef\@projecttitle{#1}}
+\newcommand{\ProjectSubTitle}[1]{\gdef\@projectsubtitle{#1}}
+\newcommand{\TitlePageSubText}[1]{\gdef\@titlepagesubtext{#1}}
+\newcommand{\AdvisorName}[1]{\gdef\@advisorname{#1}}
+\newcommand{\TitlePageFooterText}[1]{\gdef\@titlepagefootertext{#1}}
+\TitlePageHeader{}
+\ProjectTitle{}
+\ProjectSubTitle{}
+\TitlePageSubText{}
+\AdvisorName{}
+\TitlePageFooterText{}
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \centering
+    {\color{reportaccent}\large\bfseries\@titlepageheader\par}
+    \vspace{0.8cm}
+    {\color{reportteal}\rule{\textwidth}{2pt}\par}
+    \vspace{0.65cm}
+    {\fontsize{42}{48}\selectfont\bfseries\color{reportaccent}\@projecttitle\par}
+    \vspace{0.4cm}
+    {\Large\color{reportteal}\@projectsubtitle\par}
+    \vspace{0.55cm}
+    {\color{reportteal}\rule{\textwidth}{0.6pt}\par}
+    \vfill
+    \begingroup
+    \setlength{\fboxsep}{14pt}
+    \setlength{\fboxrule}{0.9pt}
+    \fcolorbox{reportteal}{reportlight}{%
+      \begin{minipage}{0.86\textwidth}
+        \centering
+        {\large\bfseries\color{reportaccent}Submitted by\par}
+        \vspace{0.3cm}
+        {\normalsize\@author\par}
+        \vspace{0.5cm}
+        {\small\@titlepagesubtext\par}
+      \end{minipage}}
+    \par
+    \endgroup
+    \vspace{0.5cm}
+    {\bfseries\color{reportaccent}Faculty Advisor\par}
+    {\large\@advisorname\par}
+    \vfill
+    {\small\@titlepagefootertext\par}
+  \end{titlepage}
+}
