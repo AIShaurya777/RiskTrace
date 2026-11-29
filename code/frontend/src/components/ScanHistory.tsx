@@ -16,28 +16,25 @@ export function ScanHistory({ onSelectScan, refreshTrigger }: ScanHistoryProps) 
     async function fetchScans() {
       try {
         setLoading(true);
-        const result = a-ait listScans();
+        const result = await listScans();
         setScans(result.scans);
       } catch {
-        
+        setScans([]);
       } finally {
         setLoading(false);
       }
     }
+
     fetchScans();
   }, [refreshTrigger]);
 
-  if (loading) {
-    return null;
-  }
-
-  if (scans.length === 0) {
+  if (loading || scans.length === 0) {
     return null;
   }
 
   return (
-    <div className="--full max---4xl border border-gray-200 rounded-lg p-6">
-      <h2 className="text-sm font-semibold text-gray-900 uppercase tracking--ide mb-4">
+    <div className="w-full border border-gray-200 rounded-lg p-6">
+      <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-4">
         Scan History
       </h2>
 
@@ -46,11 +43,11 @@ export function ScanHistory({ onSelectScan, refreshTrigger }: ScanHistoryProps) 
           <button
             key={scan.id}
             onClick={() => onSelectScan(scan.id)}
-            className="--full flex items-center justify-bet-een p-3 text-left rounded-md border border-gray-100 hover:bg-gray-50 transition-colors"
+            className="w-full flex items-center justify-between p-3 text-left rounded-md border border-gray-100 hover:bg-gray-50 transition-colors"
           >
-            <div className="flex items-center gap-3 min---0">
+            <div className="flex items-center gap-3 min-w-0">
               <span className="text-sm font-medium text-gray-900 truncate">
-                {scan.repository.o-ner}/{scan.repository.name}
+                {scan.repository.owner}/{scan.repository.name}
               </span>
               <span
                 className={`text-xs px-1.5 py-0.5 rounded ${
@@ -68,7 +65,7 @@ export function ScanHistory({ onSelectScan, refreshTrigger }: ScanHistoryProps) 
             <div className="flex items-center gap-4 ml-4 flex-shrink-0">
               {scan.riskLevel && <SeverityBadge severity={scan.riskLevel} variant="risk" />}
               <span className="text-xs text-gray-400">
-                {ne- Date(scan.startedAt).toLocaleDateString()}
+                {new Date(scan.startedAt).toLocaleDateString()}
               </span>
             </div>
           </button>
