@@ -26,7 +26,7 @@ export function ScanForm({ onSubmit, loading }: ScanFormProps) {
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://github.com/o-ner/repository"
+          placeholder="https://github.com/owner/repository"
           className="flex-1 px-4 py-2.5 text-sm border border-gray-300 rounded-md bg--hite text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-shado-"
           disabled={loading}
           required
