@@ -67,3 +67,62 @@ Phase 6 of the project focused on completing the remaining documentation artifac
 - Restructured the repository structure along with Abhishek to better organize the codebase and documentation
 - Updated the GitHub Pages site to reflect the latest project information, architecture, and team details
 - Implemented the project Gantt chart and milestone tracking along with Abhishek and Sushain
+
+---
+
+## Weeks 8-10 - Improvement Planning and Dataset Research
+
+After the first prototype, I focused on identifying improvements for the next stage of RiskTrace. The MST weeks were mainly reserved for examinations.
+
+- Prepared the improvement plan with inputs from Sushain, focusing on ML-based vulnerability prioritization and presentation of results
+- Researched suitable vulnerability datasets along with Abhishek, including information relevant to CISA KEV membership
+
+---
+
+## Week 11 - Dataset Research and System Design
+
+The focus shifted to preparing the information needed for the ML component and understanding how it would fit into the existing application.
+
+- Worked with Abhishek on dataset selection and reviewed the available vulnerability features with Sushain
+- Planned changes to the system architecture and identified the diagrams that needed revision
+
+---
+
+## Weeks 12-13 - Model Review and UML Diagrams
+
+The team worked on the ML component and reviewed its results. The buffer week is included in this entry.
+
+- Assisted in reviewing the Logistic Regression and XGBoost model comparison and evaluation results
+- Worked on updates to the system architecture, Use Case, Activity and Data Flow diagrams with inputs from Abhishek
+
+---
+
+## Week 14 - Integration and Frontend Improvements
+
+The focus was on connecting the ML component with the existing scanning workflow and making the results understandable to users.
+
+- Assisted Abhishek and Sushain in reviewing the integration of ML predictions with the backend
+- Worked with Abhishek on the presentation of KEV-like indicators, priority tiers and vulnerability information in the frontend
+
+---
+
+## Weeks 15-16 - Testing and System Documentation
+
+The team focused on improving the second prototype and preparing the system documentation. Work around the Diwali break is included in this entry.
+
+- Assisted the team with reviewing functional test cases and the application workflow
+- Worked on the Deployment Diagram and reviewed the service connections and cloud deployment configuration with the team
+- Worked on GitHub Pages and repository organization with Abhishek
+- Reviewed the Class, Sequence and Collaboration diagrams with Abhishek for consistency with the updated architecture
+
+---
+
+## Weeks 17-18 - Final Report and Presentation
+
+The final stage focused on preparing the project deliverables and organizing the submission.
+
+- Prepared and reviewed the final project report, including the updated methodology, architecture, UML diagrams, ML results and testing details
+- Organized the LaTeX and PDF versions of the final report with inputs from Sushain
+- Prepared and refined the final presentation (PPT) with inputs from Abhishek and Sushain
+- Worked with Abhishek on the final Gantt chart and repository organization
+- Coordinated the final submission documents and individual journal updates with the team

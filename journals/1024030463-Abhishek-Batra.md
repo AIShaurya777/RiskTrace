@@ -63,3 +63,64 @@ Phase 6 of the project focused on completing the remaining documentation artifac
 - Restructured the repository structure along with Shaurya to better organize the codebase and documentation
 - Built the initial full-stack MVP covering backend and frontend integration
 - Implemented the project Gantt chart and milestone tracking along with Shaurya and Sushain
+
+
+---
+
+## Weeks 8-10 - Dataset Research
+
+The focus after the first prototype was on finding suitable data for the planned ML component. The MST weeks were mainly reserved for examinations.
+
+- Researched and shortlisted vulnerability datasets along with Shaurya for the KEV membership classification approach
+
+---
+
+## Week 11 - Dataset Selection and Backend Development
+
+The team progressed towards the updated application architecture and ML-based prioritization.
+
+- Worked with Shaurya on dataset selection and reviewed the available features required for integration
+- Worked on the backend changes needed to accommodate vulnerability predictions and priority information
+
+---
+
+## Weeks 12-13 - Model Review and Backend Preparation
+
+The ML results were reviewed while the backend was prepared for the updated scoring workflow. The buffer week is included in this entry.
+
+- Assisted in reviewing the baseline and XGBoost model evaluation with Sushain and Shaurya
+- Developed backend changes for handling ML predictions and updated the API response types
+- Worked with Sushain on the Prisma schema changes required to store prediction and priority information
+
+---
+
+## Week 14 - Full-Stack Integration
+
+The focus was on connecting the ML service to the existing full-stack application.
+
+- Implemented the backend integration of the ML risk scorer with the repository scanning pipeline with inputs from Shaurya and Sushain
+- Worked on the fallback scoring behaviour for cases where the ML service is unavailable
+- Updated the frontend to display KEV-like indicators, prediction scores and priority tiers with inputs from Shaurya
+- Updated the application configuration to support communication with the ML service
+
+---
+
+## Weeks 15-16 - Testing and Deployment Configuration
+
+The second prototype was reviewed and the focus shifted towards testing and preparing the deployment configuration. Work around the Diwali break is included in this entry.
+
+- Worked on unit and functional test coverage for the updated application, including the ML risk scorer and fallback behaviour
+- Reviewed application integration and error handling with Shaurya and Sushain
+- Worked on cloud deployment configuration for the frontend, backend and database with the team
+- Assisted Shaurya in reviewing the updated system design diagrams and GitHub Pages content
+
+---
+
+## Weeks 17-18 - Final Documentation and Repository Organization
+
+The final stage focused on preparing the application and documentation for submission.
+
+- Contributed implementation and testing details to the final report prepared by Shaurya
+- Assisted in reviewing the final presentation and technical diagrams
+- Worked with Shaurya on the final Gantt chart and repository organization
+- Reviewed the source code and setup instructions for the final submission

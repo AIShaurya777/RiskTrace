@@ -58,3 +58,63 @@ The transition from design to development began this week. Remaining documentati
 Phase 6 of the project focused on completing the remaining documentation artifacts and implementation tasks.
 
 - Implemented the project Gantt chart and milestone tracking along with Abhishek and Shaurya
+
+---
+
+## Weeks 8-10 - Improvement Planning
+
+The first prototype was reviewed to identify the improvements needed for the next stage. The MST weeks were mainly reserved for examinations.
+
+- Assisted Shaurya in reviewing the improvement plan and discussing the ML-based vulnerability classification approach
+
+---
+
+## Week 11 - Data Preprocessing and Model Development
+
+The focus shifted to preparing the selected vulnerability dataset for machine learning.
+
+- Reviewed the dataset selected by Shaurya and Abhishek and prepared it for model training
+- Worked on data cleaning, feature engineering, exploratory analysis and handling the class imbalance
+- Prepared the temporal training, validation and test splits and trained the Logistic Regression baseline
+
+---
+
+## Weeks 12-13 - XGBoost Training and Evaluation
+
+The ML component was developed further and evaluated against the baseline model. The buffer week is included in this entry.
+
+- Trained and tuned the XGBoost classifier and compared its performance with Logistic Regression with inputs from Shaurya and Abhishek
+- Worked on threshold selection and reviewed precision, recall, ROC-AUC and prediction errors
+- Exported the trained model pipeline and its configuration for application integration
+
+---
+
+## Week 14 - ML Microservice and Integration
+
+The trained model was prepared for use within the existing RiskTrace application.
+
+- Developed the Python FastAPI ML service to load the trained pipeline and return prediction results
+- Worked with Abhishek and Shaurya on connecting the ML service with the repository scanning workflow
+- Assisted Abhishek with the database changes needed to store the ML prediction information
+- Worked on the ML service container configuration
+
+---
+
+## Weeks 15-16 - ML Service Testing and Deployment Configuration
+
+The focus was on reviewing the behaviour of the ML component within the second prototype. Work around the Diwali break is included in this entry.
+
+- Assisted Abhishek in reviewing ML prediction handling, fallback behaviour and relevant test cases
+- Worked with the team on the ML service deployment configuration and communication between services
+- Reviewed the interpretation of KEV-like predictions to distinguish them from confirmed exploitation information
+
+---
+
+## Weeks 17-18 - Final ML Documentation and Submission
+
+The final stage focused on documenting the ML component and preparing the remaining submission material.
+
+- Contributed the dataset preparation, training methodology, model configuration and evaluation results to the final report
+- Assisted Shaurya with reviewing the LaTeX documentation and ML-related presentation content
+- Reviewed the model artifacts and ML service setup instructions for the final submission
+- Worked with the team on the individual journal updates and final submission preparation
