@@ -1,266 +1,130 @@
-# RiskTrace - Repository Risk Analyzer & ML Vulnerability Prioritizer
+# RiskTrace application
 
-A software supply chain security platform for analyzing dependencies and vulnerabilities in public GitHub repositories. Enter a GitHub repository URL, and the system detects dependency manifests, extracts direct and transitive dependencies, queries OSV.dev for known vulnerabilities, and prioritizes risks using a trained **XGBoost CISA KEV (Known Exploited Vulnerabilities) classifier**.
+This folder contains the four-service local application: a Vite frontend, Fastify API, Python ML service, and PostgreSQL database. The API uses Prisma for persistence and runs the checked-in migrations before starting in Docker.
 
-## Architecture
+## Components
 
-```mermaid
-graph TD
-    A["React Dashboard (Port 5173)"] -->|HTTP| B["Fastify REST API (Port 3001)"]
-    B --> C["ScanService"]
-    C --> D["RepositoryCollector"]
-    D --> E["RepositoryExplorer"]
-    E --> F["ManifestDetector"]
-    F --> G["DependencyExtractor"]
-    G --> H["VulnerabilityMatcher"]
-    H -->|HTTP| K["OSV.dev API"]
-    H --> I["MLRiskScorer"]
-    I -->|HTTP| M["ML Service (FastAPI / XGBoost - Port 8000)"]
-    I --> J[("PostgreSQL 16")]
-    B --> J
-    D -->|HTTP / Git| L["GitHub API"]
-```
+| Component | Technology | Responsibility |
+|---|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS | Repository submission, scan history, and result views |
+| API | Node.js, TypeScript, Fastify | GitHub collection, manifest parsing, OSV matching, scoring, and API routes |
+| ML service | Python, FastAPI, XGBoost, scikit-learn | Vulnerability feature scoring and KEV-membership prioritization |
+| Database | PostgreSQL, Prisma | Repositories, scans, dependencies, and vulnerability records |
 
-### Scan Pipeline
+## Scan pipeline
 
-1. **RepositoryCollector** -- Validates the GitHub URL, fetches repository metadata via the GitHub REST API, and shallow-clones the repository to a temporary directory.
-2. **RepositoryExplorer** -- Walks the cloned repository tree (skipping `.git`, `node_modules`, `vendor`, etc.) to detect manifest files and ecosystems.
-3. **ManifestDetector** -- Uses a parser registry (strategy pattern) to identify supported manifest files.
-4. **DependencyExtractor** -- Reads manifest files and delegates to ecosystem-specific parsers to extract normalized dependencies.
-5. **VulnerabilityMatcher** -- Queries the OSV.dev API for each dependency to find known vulnerabilities.
-6. **MLRiskScorer** -- Communicates with the `ml-service` (or executes offline calibrated fallback) to evaluate vulnerabilities against the trained **XGBoost KEV Membership Model**, flags active exploitation patterns (`predicted_kev_membership == 1`), and assigns priority tiers (`P1_CRITICAL` through `P4_LOW`).
+1. The API validates a public GitHub repository URL, obtains repository metadata, and shallow-clones the repository.
+2. The explorer finds supported manifests: npm (`package.json`, `package-lock.json`), Python (`requirements.txt`, `pyproject.toml`), and Go (`go.mod`).
+3. Ecosystem parsers normalize dependency names, versions, and direct/indirect metadata when the source manifest provides it.
+4. The vulnerability matcher queries OSV.dev and associates advisory records with dependencies.
+5. The API calls the ML service at `/predict` to enrich vulnerability records with KEV-membership estimates and priority tiers. If that service is unavailable, the backend falls back to its local heuristic.
+6. Prisma stores completed scan results in PostgreSQL. The frontend can list prior scans and reload their details.
 
-## Machine Learning Model Specifications
-
-| Metric / Parameter | Value | Description |
-|--------------------|-------|-------------|
-| **Model** | XGBoost Classifier (`hist`, `n_estimators=400`, `max_depth=5`) | Gradient boosted decision trees |
-| **Imbalance Handling** | `scale_pos_weight=160.02` | Accounts for 0.655% KEV positive class prevalence |
-| **Optimal Threshold** | `0.6086586` | Selected for optimal balance on validation data |
-| **Test ROC-AUC** | **95.24%** | Discriminative ranking capability |
-| **Test PR-AUC** | **31.54%** | Precision-recall tradeoff on imbalanced data |
-| **Test Accuracy** | **99.24%** | Correct overall classification |
-| **Test Precision** | **30.88%** | Precision for positive KEV prediction |
-| **Test Recall** | **42.28%** | Recall for actual known exploited records |
-| **Target Variable** | `in_kev` | Membership in CISA Known Exploited Vulnerabilities snapshot |
-
-## Tech Stack
-
-| Layer         | Technology                        |
-|---------------|-----------------------------------|
-| Frontend      | React, TypeScript, Vite, Tailwind CSS |
-| Backend       | Node.js, TypeScript, Fastify      |
-| ML Service    | Python 3.11, FastAPI, XGBoost, Scikit-learn, Pandas, Joblib |
-| Database      | PostgreSQL 16                     |
-| ORM           | Prisma                            |
-| Infrastructure| Docker, Docker Compose            |
-
-## Quick Start
+## Run locally with Docker Compose
 
 ### Prerequisites
 
-- Docker and Docker Compose
-- (Optional) A GitHub personal access token for higher API rate limits
+- Docker Desktop with Docker Compose
+- Node.js and npm only if running a service outside Docker
+- A GitHub token is optional; it can raise GitHub API rate limits
 
-### Run with Docker Compose
+### Start the complete stack
 
-```bash
+From PowerShell:
+
+```powershell
 cd code
-
-# (Optional) Create .env with a GitHub token for higher rate limits
-cp .env.example .env
-# Edit .env and set GITHUB_TOKEN if desired
-
-# Start all services
+Copy-Item .env.example .env
+# Optionally edit .env and set GITHUB_TOKEN.
 docker compose up --build
 ```
 
-Services will be available at:
-- **Frontend**: http://localhost:5173
-- **Backend API**: http://localhost:3001
-- **PostgreSQL**: localhost:5432
+The services are available at:
 
-### Run Locally (Development)
+- Frontend: <http://localhost:5173>
+- API health: <http://localhost:3001/health>
+- API scans: <http://localhost:3001/api/scans>
+- ML health: <http://localhost:8000/health>
+- PostgreSQL: `localhost:5432`
 
-```bash
-# 1. Start PostgreSQL (Docker or local)
-docker compose up postgres -d
+The Compose API starts after PostgreSQL and the ML service report healthy. Its container runs `npx prisma migrate deploy` before starting Fastify.
 
-# 2. Backend
-cd code/backend
-npm install
-cp ../.env.example .env  # Edit DATABASE_URL if needed
-npx prisma migrate dev
-npm run dev
+Stop the stack with `Ctrl+C`. To stop and remove containers while retaining the named database volume, run `docker compose down` from `code/`.
 
-# 3. Frontend (separate terminal)
-cd code/frontend
-npm install
-npm run dev
+## Environment variables
+
+| Variable | Used by | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Backend / Prisma | PostgreSQL URL for application queries |
+| `DIRECT_URL` | Prisma CLI | Direct PostgreSQL connection used for migrations |
+| `PORT` | Backend or ML service | HTTP listen port; Render provides this in deployment |
+| `HOST` | Backend or ML service | Listen host; use `0.0.0.0` in containers |
+| `GITHUB_TOKEN` | Backend | Optional token for GitHub API access |
+| `ML_SERVICE_URL` | Backend | Base URL of the ML service; the backend appends `/predict` |
+| `VITE_API_URL` | Vite development server | Optional backend target for the local Vite proxy; it is not a secret |
+
+The Compose file configures its internal database and ML service URLs. For Render, set `DATABASE_URL`, `DIRECT_URL`, `ML_SERVICE_URL`, and any `GITHUB_TOKEN` in the backend service environment. Use a Neon pooled URL for `DATABASE_URL` and a direct URL for `DIRECT_URL`. Never put database URLs or tokens in frontend variables or commit them to Git.
+
+## Production deployment settings
+
+### Render ML service
+
+- Root directory: `code/ml-service`
+- Runtime: Python 3
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/health`
+
+The `risktrace_artifacts/` model files must be present in the repository for the trained pipeline to load.
+
+### Render backend service
+
+- Root directory: `code/backend`
+- Runtime: Docker; use `code/backend/Dockerfile`
+- Required environment: `DATABASE_URL`, `DIRECT_URL`, `ML_SERVICE_URL`
+- Optional environment: `GITHUB_TOKEN`
+
+The Docker startup command applies migrations before launching the API. If the migration command fails, the API does not start successfully.
+
+### Vercel frontend
+
+- Root directory: `code/frontend`
+- Framework: Vite
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment variable: `VITE_API_URL=https://<backend-service>.onrender.com` (no trailing slash)
+
+`VITE_` variables are included in the browser build. Only use this prefix for values safe to expose publicly, such as the backend base URL.
+
+### GitHub Pages project website
+
+The static information site is in `github-pages/`. The workflow at `.github/workflows/deploy-pages.yml` publishes that folder when changes are pushed to `main`.
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | API health check |
+| POST | `/api/scans` | Submit and run a repository scan |
+| GET | `/api/scans` | List saved scans |
+| GET | `/api/scans/:id` | Read one saved scan |
+| GET | `/api/scans/:id/dependencies` | Read scan dependencies |
+| GET | `/api/scans/:id/vulnerabilities` | Read scan vulnerabilities |
+| GET | `/api/repositories` | List saved repositories |
+
+Example scan request:
+
+```http
+POST /api/scans
+Content-Type: application/json
+
+{"repositoryUrl":"https://github.com/expressjs/express"}
 ```
 
-## Environment Variables
+## Database migrations
 
-| Variable       | Required | Default                                          | Description                          |
-|----------------|----------|--------------------------------------------------|--------------------------------------|
-| `DATABASE_URL` | Yes      | `postgresql://risktrace:risktrace@localhost:5432/risktrace` | PostgreSQL connection string         |
-| `PORT`         | No       | `3001`                                           | Backend server port                  |
-| `GITHUB_TOKEN` | No       | (empty)                                          | GitHub PAT for higher rate limits    |
-| `ML_SERVICE_URL`| No      | `http://localhost:8000`                          | ML XGBoost service URL               |
-| `VITE_API_URL` | No       | (empty)                                          | Backend URL for frontend dev proxy   |
+Migration files are under `backend/prisma/migrations/`. For local development, use `npx prisma migrate dev` against a development database to create a new migration. For deployment, use `npx prisma migrate deploy` to apply committed migrations. The Docker backend runs the deploy command automatically at startup.
 
-## API Endpoints
+## Model evaluation
 
-| Method | Endpoint                        | Description                        |
-|--------|----------------------------------|------------------------------------|
-| GET    | `/health`                        | Health check                       |
-| POST   | `/api/scans`                     | Create and execute a new scan      |
-| GET    | `/api/scans`                     | List all scans                     |
-| GET    | `/api/scans/:id`                 | Get scan details                   |
-| GET    | `/api/scans/:id/dependencies`    | Get dependencies for a scan        |
-| GET    | `/api/scans/:id/vulnerabilities` | Get vulnerabilities for a scan     |
-| GET    | `/api/repositories`              | List all scanned repositories      |
-
-### POST /api/scans
-
-**Request:**
-```json
-{
-  "repositoryUrl": "https://github.com/expressjs/express"
-}
-```
-
-**Response (201):**
-```json
-{
-  "id": "uuid",
-  "status": "COMPLETED",
-  "repository": {
-    "id": "uuid",
-    "owner": "expressjs",
-    "name": "express",
-    "url": "https://github.com/expressjs/express",
-    "defaultBranch": "master",
-    "latestCommitSha": "abc1234..."
-  },
-  "riskScore": 24,
-  "riskLevel": "MEDIUM",
-  "dependencyCount": 30,
-  "vulnerableDependencyCount": 3,
-  "ecosystems": ["npm"],
-  "manifestFiles": ["package.json"],
-  "fileCount": 180
-}
-```
-
-## Supported Ecosystems
-
-| Ecosystem | Manifest Files                      |
-|-----------|-------------------------------------|
-| npm       | `package.json`, `package-lock.json` |
-| PyPI      | `requirements.txt`, `pyproject.toml`|
-| Go        | `go.mod`                            |
-
-## Rule-Based Risk Scoring
-
-This is a **temporary** heuristic used for the POC. It will be replaced by an ML-based scorer.
-
-### Severity Weights
-
-| Severity | Weight |
-|----------|--------|
-| CRITICAL | 10     |
-| HIGH     | 7      |
-| MEDIUM   | 4      |
-| LOW      | 1      |
-| UNKNOWN  | 2      |
-
-### Risk Level Thresholds
-
-| Score Range | Risk Level |
-|-------------|------------|
-| 0 - 10      | LOW        |
-| 11 - 25     | MEDIUM     |
-| 26 - 50     | HIGH       |
-| 51+         | CRITICAL   |
-
-**Risk Score** = Sum of severity weights for all detected vulnerabilities.
-
-## Current Limitations
-
-- Public GitHub repositories only (no private repos, no auth)
-- Direct dependencies only (no transitive dependency resolution)
-- Synchronous scanning (no background job queue)
-- Version constraints are simplified for vulnerability lookup
-- Rate limited by GitHub API (60 req/hr without token, 5000 with token)
-- No caching of vulnerability data
-- No historical trend analysis
-
-## Future ML Architecture
-
-The `RiskScorer` is defined as an interface:
-
-```typescript
-interface RiskScorer {
-  calculateScore(vulnerabilities: NormalizedVulnerability[]): RiskResult;
-}
-```
-
-Currently implemented by `RuleBasedRiskScorer`. In a future iteration, this will be replaced by `MLRiskScorer` which will:
-
-1. Use XGBoost for risk prioritization
-2. Incorporate features beyond severity (dependency depth, staleness, maintenance health)
-3. Use SHAP for explainability
-4. Compare with Random Forest and Logistic Regression baselines
-
-The swap requires **no changes** to the scan pipeline, API routes, or frontend -- only the `RiskScorer` implementation injected into `ScanService` changes.
-
-## Project Structure
-
-```
-code/
-├── frontend/                 # React + Vite + Tailwind
-│   ├── src/
-│   │   ├── api/              # API client
-│   │   ├── components/       # UI components
-│   │   ├── hooks/            # React hooks
-│   │   └── types/            # TypeScript types
-│   ├── Dockerfile
-│   └── nginx.conf
-│
-├── backend/                  # Fastify + Prisma
-│   ├── prisma/               # Database schema & migrations
-│   ├── src/
-│   │   ├── api/routes/       # REST endpoints
-│   │   ├── database/         # Prisma client
-│   │   ├── schemas/          # Request validation (Zod)
-│   │   ├── services/
-│   │   │   ├── dependencies/ # Dependency extraction
-│   │   │   ├── manifests/    # Manifest parsers (Node, Python, Go)
-│   │   │   ├── repository/   # GitHub collection & exploration
-│   │   │   ├── risk/         # Risk scoring (rule-based)
-│   │   │   ├── scan/         # Scan orchestration
-│   │   │   └── vulnerabilities/ # OSV.dev integration
-│   │   ├── types/            # Shared types
-│   │   └── __tests__/        # Unit tests
-│   └── Dockerfile
-│
-├── docker-compose.yml
-├── .env.example
-└── README.md
-```
-
-## Testing
-
-```bash
-cd code/backend
-npm test
-```
-
-Tests cover:
-- GitHub URL validation
-- package.json parsing
-- requirements.txt parsing
-- pyproject.toml parsing
-- go.mod parsing
-- Rule-based risk scoring
+The training materials record an XGBoost KEV-membership classifier evaluated on a chronological test split. Reported metrics are ROC-AUC 0.9524, PR-AUC 0.3154, precision 0.3088, recall 0.4228, and accuracy 0.9924. The model output is a prioritization estimate, not proof of exploitation. If the trained artifact is missing or the ML service is unavailable, the system has fallback scoring paths.

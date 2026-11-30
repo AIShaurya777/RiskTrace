@@ -1,67 +1,81 @@
 # RiskTrace
 
-RiskTrace is a supply chain risk analysis tool for open-source software dependencies. It scans a GitHub repository, extracts direct and transitive dependencies, matches them against known vulnerability databases, and produces a risk score with actionable recommendations.
+RiskTrace is a software supply-chain analysis application. It scans a public GitHub repository, inventories dependencies from supported manifests, checks packages against OSV.dev, and prioritizes vulnerability findings using a KEV-membership model and risk scoring.
 
-## Links
-- live-site: https://risk-trace.vercel.app
-- github-pages: https://aishaurya777.github.io/RiskTrace/
+## Live projects
+
+- **Application:** [risk-trace.vercel.app](https://risk-trace.vercel.app)
+- **Project website:** [aishaurya777.github.io/RiskTrace](https://aishaurya777.github.io/RiskTrace/)
+- **Backend health:** [risktrace-backend.onrender.com/health](https://risktrace-backend.onrender.com/health)
+
+## How a scan works
+
+1. The user submits a public GitHub repository URL from the web application.
+2. The Fastify API validates the URL, retrieves repository metadata, and clones the repository for inspection.
+3. The scanner discovers supported dependency manifests and extracts package names, versions, ecosystems, and direct/indirect status where available.
+4. The backend queries OSV.dev for known vulnerability records and severity information.
+5. The backend asks the Python ML service to score vulnerability records for CISA KEV membership. If the ML call is unavailable, the backend uses its fallback scoring path.
+6. Prisma saves the repository, scan, dependency, and vulnerability records in PostgreSQL. The web application displays the results and can reload saved scans from history.
+
+The model estimates KEV-catalogue membership from vulnerability features. Its prediction supplements advisory data; it is not a guarantee that a vulnerability is being exploited.
+
+## Deployment architecture
+
+- **Vercel:** React and Vite application (`code/frontend`).
+- **Render:** Fastify API (`code/backend`) and FastAPI/XGBoost service (`code/ml-service`).
+- **Neon:** PostgreSQL database. The backend uses `DATABASE_URL` for runtime queries and `DIRECT_URL` for Prisma migrations.
+- **GitHub Pages:** Static project website from `github-pages/`, deployed by the workflow in `.github/workflows/deploy-pages.yml`.
+
+The browser calls the backend over HTTPS. The backend communicates with Neon, GitHub, OSV.dev, and the ML service. Database credentials and API tokens belong in server-side environment settings, never in the Vite frontend.
+
+For service setup, environment variables, migrations, and local development, see [`code/README.md`](./code/README.md).
+
+## Repository structure
+
+```text
+RiskTrace/
+├── .github/workflows/             # GitHub Pages deployment workflow
+├── code/
+│   ├── backend/                   # Fastify API, Prisma schema, and migrations
+│   ├── frontend/                  # React, TypeScript, and Vite application
+│   ├── ml-service/               # FastAPI service and trained model artifacts
+│   ├── docker-compose.yml         # Local PostgreSQL, ML, API, and frontend stack
+│   ├── .env.example               # Local environment example
+│   └── README.md                  # Setup, architecture, API, and deployment details
+├── deliverables/
+│   ├── final-report.pdf
+│   ├── project-presentation.pdf
+│   ├── project-presentation.pptx
+│   └── final-report-source-tex/   # Editable report source and required artwork
+├── docs/
+│   ├── diagrams/                 # System and UML diagrams
+│   ├── gantt-chart-risktrace.pdf
+│   └── risktrace-manual-test-cases.pdf
+├── github-pages/                 # Static project website
+├── journals/                     # Team contribution journals
+├── proposal/                     # Project proposal and proposal presentation
+├── prototype/                    # Prototype report, presentation, and LaTeX source
+└── README.md
+```
+
+## Supported dependency manifests
+
+| Ecosystem | Manifest files |
+|---|---|
+| npm | `package.json`, `package-lock.json` |
+| PyPI | `requirements.txt`, `pyproject.toml` |
+| Go | `go.mod` |
+
+The dependency depth and version accuracy depend on the manifest or lockfile available in the scanned repository.
+
+## Model evaluation
+
+The checked-in training work records a chronological evaluation split: 2010–2020 for training, 2021 for validation, and 2022–2023 for testing. On that test set, the reported XGBoost metrics are ROC-AUC 95.24%, PR-AUC 31.54%, precision 30.88%, recall 42.28%, F1 35.69%, and accuracy 99.24%. The data is class-imbalanced, so accuracy alone should not be used to judge model quality. These are training/evaluation results, not a claim of production detection accuracy.
 
 ## Team
 
 | Name | Roll Number |
-|------|-------------|
+|---|---|
 | Shaurya Sangwan | 1024030462 |
 | Abhishek Batra | 1024030463 |
 | Sushain Sharma | 1024030439 |
-
-## Directory Structure
-
-```
-RiskTrace/
-├── .github/
-│   └── workflows/
-│       └── deploy-pages.yml        # GitHub Pages deployment workflow
-├── code/
-│   ├── backend/                    # Node.js + Prisma + PostgreSQL API
-│   ├── frontend/                   # React + Vite + Tailwind UI
-│   ├── ml-service/                 # Python 3.11 + FastAPI + XGBoost KEV Prioritization microservice
-│   │   ├── app/                    # FastAPI application & endpoints
-│   │   ├── risktrace_artifacts/    # Trained XGBoost pipeline (.joblib) & model configuration
-│   │   ├── training/               # Offline model research & training notebook (Software_eng.ipynb)
-│   │   ├── Dockerfile
-│   │   └── requirements.txt
-│   ├── docker-compose.yml          # Multi-container Docker setup (Postgres + ML + Backend + Frontend)
-│   ├── .env.example
-│   └── README.md                   # Code-specific setup instructions
-├── docs/
-│   ├── diagrams/                   # UML & architecture diagrams (activity, architecture, data-flow, ER, use-case)
-│   └── gantt-chart-risktrace.xlsx  # Project Gantt chart
-├── deliverables/                  # Final report and presentation
-│   ├── final-report.pdf
-│   ├── project-presentation.pdf
-│   └── final-report-source/       # Editable LaTeX source and artwork
-├── github-pages/                   # GitHub Pages project website (HTML/CSS/JS)
-├── journals/                       # Individual contribution logs per team member
-├── proposal/                       # Project proposal (LaTeX + PDF)
-├── prototype/                      # Prototype report and LaTeX source
-└── README.md
-```
-
-## Datasets & ML Ground Truth
-
-- [OSS Vulnerabilities Dataset (Kaggle)](https://www.kaggle.com/datasets/japkeeratsingh/oss-vulnerabilities/data)
-- [CISA Known Exploited Vulnerabilities (KEV) Catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
-- [FIRST Exploit Prediction Scoring System (EPSS)](https://www.first.org/epss/)
-- [NVD NIST Annual Feeds (2002–2023)](https://nvd.nist.gov/vuln/data-feeds)
-- [Malicious Software Packages Dataset (DataDog)](https://github.com/DataDog/malicious-software-packages-dataset)
-
-## Machine Learning Results
-
-- **Model:** XGBoost Classifier with `scale_pos_weight=160.02`
-- **Chronological Split:** 2010–2020 (Train: 106,916), 2021 (Validation: 20,154), 2022–2023 (Test: 29,872)
-- **Optimal Decision Threshold:** `0.6086586`
-- **Test Metrics:** ROC-AUC: **95.24%**, PR-AUC: **31.54%**, Accuracy: **99.24%**, Precision: **30.88%**, Recall: **42.28%**, F1-score: **35.69%**
-
-## Code
-
-For the full source code and setup instructions, refer to the [`code/`](./code/) directory. It contains the backend (Node.js + Prisma + PostgreSQL), frontend (React + Vite), and ML service (Python + FastAPI + XGBoost) applications along with Docker configuration.
